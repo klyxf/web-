@@ -455,11 +455,12 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 
 const router = useRouter()
+const route = useRoute()
 
 // 当前选中的菜单项
 const activeMenu = ref('profile')
@@ -756,8 +757,12 @@ const handleApplyDesigner = async () => {
 
     ElMessage.success('申请已提交，等待审核')
 
-    // 模拟审核通过：刷新页面后自动通过
+    // 更新用户角色为设计师（待审核状态）
     userInfo.value.role = 'designer'
+    userInfo.value.authStatus = '' // 未实名
+    
+    // 同步更新 localStorage 中的 userRole 和 userInfo
+    localStorage.setItem('userRole', 'designer-pending')
     localStorage.setItem('userInfo', JSON.stringify(userInfo.value))
 
     applyDesignerLoading.value = false
@@ -812,8 +817,11 @@ const handleAuth = async () => {
 
     ElMessage.success('认证申请已提交，等待审核')
 
-    // 模拟审核通过：刷新页面后自动通过
+    // 更新认证状态为已实名
     userInfo.value.authStatus = 'approved'
+    
+    // 同步更新 localStorage 中的 userRole 和 userInfo
+    localStorage.setItem('userRole', 'designer-verified')
     localStorage.setItem('userInfo', JSON.stringify(userInfo.value))
 
     authLoading.value = false
@@ -939,22 +947,74 @@ const generateMockData = (type, count = 32) => {
   return list
 }
 
+// URL 参数与菜单映射
+const menuMapping = {
+  'modify-info': 'profile',
+  'apply': 'apply',
+  'verify': 'profile', // 实名认证入口也在个人资料页
+  'works-manage': 'works',
+  'inheritor-manage': 'profile',
+  'notification': 'notification',
+  'my-works': 'works',
+  'audit-manage': 'apply',
+  'ai-history': 'history',
+  'message': 'notification',
+}
+
+// 从 URL 读取 activeMenu 参数
+const loadActiveMenuFromURL = () => {
+  const queryActiveMenu = route.query.activeMenu
+  console.log('URL activeMenu 参数:', queryActiveMenu)
+  
+  if (queryActiveMenu) {
+    // 映射到实际菜单值
+    const mappedMenu = menuMapping[queryActiveMenu] || queryActiveMenu
+    activeMenu.value = mappedMenu
+    console.log('映射后的菜单:', mappedMenu)
+    
+    // 特殊处理：如果是申请设计师或实名认证，直接打开对应弹窗
+    if (queryActiveMenu === 'apply' && userInfo.value.role === 'visitor') {
+      showApplyDesignerDialog.value = true
+    } else if (queryActiveMenu === 'verify' && userInfo.value.role === 'designer' && !userInfo.value.authStatus) {
+      showAuthDialog.value = true
+    }
+  }
+}
+
 // 初始化数据
 const initData = () => {
   // 从 localStorage 读取用户信息
   const storedUserInfo = localStorage.getItem('userInfo')
+  const storedUserRole = localStorage.getItem('userRole')
+  
   if (storedUserInfo) {
     const parsed = JSON.parse(storedUserInfo)
+    
+    // 映射 userRole 到内部 role 和 authStatus
+    if (storedUserRole === 'visitor') {
+      parsed.role = 'visitor'
+      parsed.authStatus = ''
+    } else if (storedUserRole === 'designer-pending') {
+      parsed.role = 'designer'
+      parsed.authStatus = ''
+    } else if (storedUserRole === 'designer-verified') {
+      parsed.role = 'designer'
+      parsed.authStatus = 'approved'
+    } else if (storedUserRole === 'inheritor') {
+      parsed.role = 'inheritor'
+      parsed.authStatus = 'approved'
+    }
+    
     userInfo.value = parsed
     originalUserInfo.value = JSON.parse(JSON.stringify(parsed))
 
     // 填充表单
     Object.assign(profileForm, {
-      nickname: parsed.nickname,
-      phone: parsed.phone,
-      email: parsed.email,
-      avatar: parsed.avatar,
-      bio: parsed.bio,
+      nickname: parsed.nickname || parsed.name || '用户昵称',
+      phone: parsed.phone || '13800138000',
+      email: parsed.email || '',
+      avatar: parsed.avatar || '',
+      bio: parsed.bio || '',
     })
   } else {
     // 默认数据
@@ -980,7 +1040,6 @@ const initData = () => {
     knowledgeList.value = generateMockData('knowledge')
     localStorage.setItem('knowledgeList', JSON.stringify(knowledgeList.value))
   }
-
   const storedQualificationList = localStorage.getItem('qualificationList')
   if (storedQualificationList) {
     qualificationList.value = JSON.parse(storedQualificationList)
@@ -988,8 +1047,10 @@ const initData = () => {
     qualificationList.value = generateMockData('qualification')
     localStorage.setItem('qualificationList', JSON.stringify(qualificationList.value))
   }
+  
+  // 加载 URL 参数
+  loadActiveMenuFromURL()
 }
-
 // 页面加载时初始化
 onMounted(() => {
   initData()

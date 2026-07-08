@@ -105,7 +105,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Phone, Key, ChatDotRound, ChatLineRound, Message } from '@element-plus/icons-vue'
+import { Phone, Key, Message } from '@element-plus/icons-vue'
 import wechatIcon from '@/assets/wechat.svg'
 import qqIcon from '@/assets/qq.svg'
 
@@ -167,13 +167,6 @@ const getCode = async () => {
     return
   }
 
-  // 模拟发送验证码请求，后续替换为真实接口
-  // const response = await fetch('/api/sendCode', {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify({ phone: loginForm.phone })
-  // })
-
   ElMessage.success('验证码已发送')
   
   // 开始倒计时
@@ -198,32 +191,29 @@ const handleLogin = async () => {
   loading.value = true
 
   try {
-    // 模拟登录请求，后续替换为真实接口
-    // const response = await fetch('/api/login', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({
-    //     phone: loginForm.phone,
-    //     code: loginForm.code
-    //   })
-    // })
-    // const data = await response.json()
-    // if (data.success) {
-    //   localStorage.setItem('token', data.token)
-    //   router.push('/home')
-    // }
-
     // 模拟延迟
     await new Promise(resolve => setTimeout(resolve, 1000))
     
-    // 存储登录状态，字段名可根据实际需求修改
-    localStorage.setItem('tieDyeLogin', 'true')
+    // 模拟后端返回的用户数据
+    const mockUserData = {
+      name: '用户' + loginForm.phone.slice(-4), // 使用手机号后4位作为用户名
+      phone: loginForm.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2'), // 手机号脱敏
+      avatar: 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png',
+      role: 'visitor' // 默认角色：visitor / designer-pending / designer-verified / inheritor
+    }
+    
+    // 存储登录状态 - 使用 App.vue 期望的字段名
     localStorage.setItem('token', 'mock_token_' + Date.now())
-    localStorage.setItem('userPhone', loginForm.phone)
+    localStorage.setItem('userRole', mockUserData.role) // 关键：设置用户角色
+    localStorage.setItem('userInfo', JSON.stringify({
+      name: mockUserData.name,
+      phone: mockUserData.phone,
+      avatar: mockUserData.avatar
+    }))
     
     ElMessage.success('登录成功')
     
-    // 跳转首页，路由路径根据实际项目调整
+    // 跳转首页
     router.push('/home')
   } catch (error) {
     ElMessage.error('登录失败，请重试')
