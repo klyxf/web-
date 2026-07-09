@@ -1,7 +1,7 @@
 {
-  "name": "tie-dye-platform",
+  "name": "tie-dye-design-platform",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,13 +9,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "element-plus": "^2.7.0",
     "vue": "^3.4.0",
-    "vue-router": "^4.3.0",
-    "element-plus": "^2.8.0",
-    "@element-plus/icons-vue": "^2.3.0"
+    "vue-router": "^4.3.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.1.0",
-    "vite": "^5.4.0"
+    "@vitejs/plugin-vue": "^5.0.0",
+    "vite": "^5.2.0"
   }
 }
