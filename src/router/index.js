@@ -4,6 +4,7 @@ import Login from '../views/Login.vue'
 import Home from '../views/Home.vue'
 import PersonalInfo from '../views/PersonalInfo.vue'
 import WorksSquare from '../views/WorksSquare.vue'
+import WorksDetail from '../views/WorksDetail.vue'
 import KnowledgeBase from '../views/KnowledgeBase.vue'
 import SketchCreate from '../views/SketchCreate.vue'
 
@@ -13,6 +14,7 @@ const routes = [
   { path: '/home', component: Home, meta: { title: '首页' } },
   { path: '/personal-info', component: PersonalInfo, meta: { title: '个人信息' } },
   { path: '/works-square', component: WorksSquare, meta: { title: '作品广场' } },
+  { path: '/works-detail/:id', component: WorksDetail, meta: { title: '作品详情' } },
   { path: '/knowledge-base', component: KnowledgeBase, meta: { title: '知识库' } },
   { path: '/sketch-create', component: SketchCreate, meta: { title: '草图创作' } }
 ]
